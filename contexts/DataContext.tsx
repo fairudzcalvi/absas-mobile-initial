@@ -1,14 +1,13 @@
-// contexts/DataContext.tsx
+// contexts/DataContext.tsx - FIXED VERSION
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { api } from '../services/api';
-import { getCurrentUser, saveCurrentUser } from '../utils/storage';
+import { clearCurrentUser, getCurrentUser, saveCurrentUser } from '../utils/storage';
 
 type DataContextType = {
   students: any[];
   attendance: any;
   grades: any;
   currentUser: any;
-  login: (username: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   refreshData: () => Promise<void>;
 };
@@ -23,6 +22,9 @@ const DataContext = createContext<DataContextType>({
   refreshData: async () => {},
 });
 
+// API Configuration
+const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR COMPUTER'S IP
+
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [students, setStudents] = useState<any[]>([]);
   const [attendance, setAttendance] = useState<any>({});
@@ -31,31 +33,116 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
 
   const refreshData = async () => {
     try {
-      if (currentUser) {
-        const [studentsData, attendanceData, gradesData] = await Promise.all([
-          api.getStudents(),
-          api.getAttendance(currentUser.id),
-          api.getGrades(currentUser.id),
-        ]);
-        
-        setStudents(studentsData);
-        setAttendance(attendanceData);
-        setGrades(gradesData);
+      console.log('Refreshing data...');
+      
+      // Fetch students
+      const studentsResponse = await fetch(`${API_BASE_URL}/students`);
+      if (!studentsResponse.ok) throw new Error('Failed to fetch students');
+      const studentsData = await studentsResponse.json();
+      
+      // Transform students data to match app format
+      const transformedStudents = studentsData.map((s: any) => ({
+        id: s.Student_ID,
+        recordId: s.Student_Record_ID,
+        lrn: s.LRN_ID,
+        firstName: s.Student_First_Name,
+        middleName: s.Student_Middle_Name,
+        lastName: s.Student_Last_Name,
+        fullName: `${s.Student_First_Name} ${s.Student_Last_Name}`,
+        grade: s.Student_Grade_Level,
+        sex: s.Student_Gender,
+        age: s.Student_Age,
+        email: s.Student_Email,
+        phone: s.Student_Contact,
+        address: s.Student_Home_Address,
+        guardian: s.Student_Guardian_Name,
+        guardianContact: s.Student_Guardian_Contact,
+        enrollDate: s.Student_Enrollment_Date,
+        password: s.Student_Password,
+      }));
+      
+      setStudents(transformedStudents);
+      console.log('Students loaded:', transformedStudents.length);
+
+      // Fetch attendance (all records)
+      const attendanceResponse = await fetch(`${API_BASE_URL}/attendance`);
+      if (attendanceResponse.ok) {
+        const attendanceData = await attendanceResponse.json();
+        // Transform to key-value format
+        const attendanceMap: any = {};
+        attendanceData.forEach((record: any) => {
+          const key = `${record.Date}_${record.Student_Record_ID}`;
+          attendanceMap[key] = {
+            status: record.Status,
+            date: record.Date,
+            studentId: record.Student_Record_ID,
+            remarks: record.Remarks,
+          };
+        });
+        setAttendance(attendanceMap);
       }
+
+      // Fetch grades (all records)
+      const gradesResponse = await fetch(`${API_BASE_URL}/grades`);
+      if (gradesResponse.ok) {
+        const gradesData = await gradesResponse.json();
+        // Transform grades data
+        const gradesMap: any = {};
+        gradesData.forEach((record: any) => {
+          const key = `${record.Student_Grade_Level}_${record.subject}`;
+          if (!gradesMap[key]) {
+            gradesMap[key] = {};
+          }
+          gradesMap[key][record.Student_Record_ID] = {
+            q1: record.q1 || '',
+            q2: record.q2 || '',
+            q3: record.q3 || '',
+            q4: record.q4 || '',
+          };
+        });
+        setGrades(gradesMap);
+      }
+
     } catch (error) {
       console.error('Error refreshing data:', error);
     }
   };
 
-  const login = async (username: string, password: string) => {
+  const login = async (email: string, password: string) => {
     try {
-      const user = await api.loginFaculty({ username, password });
-      if (user) {
+      console.log('Attempting login with:', email);
+      
+      const response = await fetch(`${API_BASE_URL}/faculty/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        console.error('Login failed:', response.status);
+        return false;
+      }
+
+      const result = await response.json();
+      console.log('Login response:', result);
+
+      if (result.user) {
+        const user = {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          role: result.user.role,
+          type: 'teacher'
+        };
+        
         await saveCurrentUser(user);
         setCurrentUser(user);
         await refreshData();
         return true;
       }
+      
       return false;
     } catch (error) {
       console.error('Login error:', error);
@@ -64,30 +151,24 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
-    await saveCurrentUser(null);
+    await clearCurrentUser();
     setCurrentUser(null);
     setStudents([]);
     setAttendance({});
     setGrades({});
   };
 
-  // Load current user on initial render
+  // Load current user on mount
   useEffect(() => {
     const loadUser = async () => {
       const user = await getCurrentUser();
       if (user) {
         setCurrentUser(user);
+        await refreshData();
       }
     };
     loadUser();
   }, []);
-
-  // Refresh data when current user changes
-  useEffect(() => {
-    if (currentUser) {
-      refreshData();
-    }
-  }, [currentUser]);
 
   return (
     <DataContext.Provider

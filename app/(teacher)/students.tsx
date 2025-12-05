@@ -1,4 +1,4 @@
-// app/(teacher)/students.tsx - Final Teacher Dashboard
+// app/(teacher)/students.tsx - FIXED WITH BACKEND INTEGRATION
 import { useRouter } from 'expo-router';
 import { Edit, Eye, FileText, LogOut, Trash2, UserCheck, UserPlus, Users } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -15,11 +15,13 @@ import {
 } from 'react-native';
 import { Colors, SECTIONS } from '../../constants/Colors';
 import { useData } from '../../contexts/DataContext';
-import { addStudent, clearCurrentUser, DATA_EVENTS, dataEmitter, deleteStudent, getAttendance, getGrades, updateStudent } from '../../utils/storage';
+
+// API Configuration
+const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR IP
 
 export default function TeacherDashboardScreen() {
   const router = useRouter();
-  const { students: contextStudents, refreshData } = useData();
+  const { students: contextStudents, refreshData, currentUser } = useData();
   const [filteredStudents, setFilteredStudents] = useState<any[]>([]);
   const [searchText, setSearchText] = useState('');
   const [gradeFilter, setGradeFilter] = useState('');
@@ -54,9 +56,9 @@ export default function TeacherDashboardScreen() {
       const search = searchText.toLowerCase();
       filtered = filtered.filter(
         (s) =>
-          s.firstName.toLowerCase().includes(search) ||
-          s.lastName.toLowerCase().includes(search) ||
-          s.id.toLowerCase().includes(search) ||
+          s.firstName?.toLowerCase().includes(search) ||
+          s.lastName?.toLowerCase().includes(search) ||
+          s.id?.toLowerCase().includes(search) ||
           s.lrn?.includes(search)
       );
     }
@@ -74,21 +76,28 @@ export default function TeacherDashboardScreen() {
   }, [filterStudents]);
 
   const loadStats = async () => {
-    const attendance = await getAttendance();
-    const grades = await getGrades();
-    
-    const today = new Date().toISOString().split('T')[0];
-    const presentToday = Object.values(attendance).filter(
-      (a: any) => a.date === today && a.status === 'Present'
-    ).length;
+    try {
+      // Get today's date
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Fetch attendance for today
+      const attendanceResponse = await fetch(`${API_BASE_URL}/attendance/date/${today}`);
+      const attendanceData = await attendanceResponse.json();
+      
+      const presentToday = attendanceData.filter((a: any) => a.Status === 'present').length;
 
-    const gradesEntered = Object.keys(grades).length;
+      // Fetch all grades to count entries
+      const gradesResponse = await fetch(`${API_BASE_URL}/grades`);
+      const gradesData = await gradesResponse.json();
 
-    setStats({
-      totalStudents: contextStudents.length,
-      presentToday,
-      gradesEntered,
-    });
+      setStats({
+        totalStudents: contextStudents.length,
+        presentToday,
+        gradesEntered: gradesData.length,
+      });
+    } catch (error) {
+      console.error('Error loading stats:', error);
+    }
   };
 
   const onRefresh = async () => {
@@ -97,14 +106,6 @@ export default function TeacherDashboardScreen() {
     await loadStats();
     setRefreshing(false);
   };
-
-  useEffect(() => {
-    const onStudentsUpdated = () => refreshData();
-    dataEmitter.on(DATA_EVENTS.STUDENTS_UPDATED, onStudentsUpdated);
-    return () => {
-      dataEmitter.off(DATA_EVENTS.STUDENTS_UPDATED, onStudentsUpdated);
-    };
-  }, [refreshData]);
 
   const openAddModal = () => {
     setSelectedStudent(null);
@@ -127,17 +128,17 @@ export default function TeacherDashboardScreen() {
   const openEditModal = (student: any) => {
     setSelectedStudent(student);
     setFormData({
-      lrn: student.lrn,
-      firstName: student.firstName,
-      lastName: student.lastName,
-      grade: student.grade,
-      sex: student.sex,
-      age: student.age.toString(),
-      email: student.email,
-      phone: student.phone,
-      address: student.address,
-      guardian: student.guardian,
-      guardianContact: student.guardianContact,
+      lrn: student.lrn || '',
+      firstName: student.firstName || '',
+      lastName: student.lastName || '',
+      grade: student.grade || '1',
+      sex: student.sex || 'Male',
+      age: student.age?.toString() || '',
+      email: student.email || '',
+      phone: student.phone || '',
+      address: student.address || '',
+      guardian: student.guardian || '',
+      guardianContact: student.guardianContact || '',
     });
     setModalVisible(true);
   };
@@ -149,37 +150,95 @@ export default function TeacherDashboardScreen() {
 
   const handleSave = async () => {
     if (!formData.firstName || !formData.lastName || !formData.lrn) {
-      Alert.alert('Error', 'Please fill in required fields');
+      Alert.alert('Error', 'Please fill in required fields (First Name, Last Name, LRN)');
       return;
     }
 
-    const studentData = {
-      ...formData,
-      age: parseInt(formData.age) || 0,
-    };
+    try {
+      const studentData = {
+        Student_ID: selectedStudent?.id || `S${Date.now()}`,
+        LRN_ID: formData.lrn,
+        Student_First_Name: formData.firstName,
+        Student_Last_Name: formData.lastName,
+        Student_Grade_Level: formData.grade,
+        Student_Gender: formData.sex,
+        Student_Age: parseInt(formData.age) || null,
+        Student_Email: formData.email || null,
+        Student_Contact: formData.phone || null,
+        Student_Home_Address: formData.address || null,
+        Student_Guardian_Name: formData.guardian || null,
+        Student_Guardian_Contact: formData.guardianContact || null,
+      };
 
-    if (selectedStudent) {
-      await updateStudent(selectedStudent.id, studentData);
-    } else {
-      await addStudent(studentData);
+      if (selectedStudent) {
+        // Update existing student
+        const response = await fetch(`${API_BASE_URL}/students/${selectedStudent.recordId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(studentData),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to update student');
+        }
+
+        Alert.alert('Success', 'Student updated successfully');
+      } else {
+        // Create new student
+        const response = await fetch(`${API_BASE_URL}/students`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(studentData),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to create student');
+        }
+
+        Alert.alert('Success', 'Student created successfully');
+      }
+
+      await refreshData();
+      setModalVisible(false);
+    } catch (error) {
+      console.error('Error saving student:', error);
+      Alert.alert('Error', 'Failed to save student. Please try again.');
     }
-
-    await refreshData();
-    setModalVisible(false);
   };
 
   const handleDelete = (student: any) => {
-    Alert.alert('Delete Student', `Delete ${student.firstName} ${student.lastName}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await deleteStudent(student.id);
-          await refreshData();
+    Alert.alert(
+      'Delete Student',
+      `Are you sure you want to delete ${student.firstName} ${student.lastName}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const response = await fetch(`${API_BASE_URL}/students/${student.recordId}`, {
+                method: 'DELETE',
+              });
+
+              if (!response.ok) {
+                throw new Error('Failed to delete student');
+              }
+
+              Alert.alert('Success', 'Student deleted successfully');
+              await refreshData();
+            } catch (error) {
+              console.error('Error deleting student:', error);
+              Alert.alert('Error', 'Failed to delete student. Please try again.');
+            }
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const handleLogout = () => {
@@ -190,7 +249,8 @@ export default function TeacherDashboardScreen() {
         style: "destructive",
         onPress: async () => {
           try {
-            await clearCurrentUser();
+            const { logout } = useData();
+            await logout();
             router.replace({ pathname: "/", params: { timestamp: Date.now() } });
           } catch (error) {
             Alert.alert("Error", "Failed to log out. Please try again.");
@@ -298,7 +358,7 @@ export default function TeacherDashboardScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Students ({filteredStudents.length})</Text>
             {filteredStudents.map((student) => (
-              <View key={student.id} style={styles.studentCard}>
+              <View key={student.recordId} style={styles.studentCard}>
                 <View style={styles.studentInfo}>
                   <Text style={styles.studentName}>
                     {student.firstName} {student.lastName}
@@ -374,24 +434,20 @@ export default function TeacherDashboardScreen() {
                 keyboardType="numeric"
               />
 
-              <View style={styles.formRow}>
-                <View style={styles.formThird}>
-                  <Text style={styles.label}>Grade</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                    {Object.keys(SECTIONS).map((g) => (
-                      <TouchableOpacity
-                        key={g}
-                        style={[styles.gradeChip, formData.grade === g && styles.gradeChipActive]}
-                        onPress={() => setFormData({ ...formData, grade: g })}
-                      >
-                        <Text style={[styles.gradeChipText, formData.grade === g && styles.gradeChipTextActive]}>
-                          {g}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              </View>
+              <Text style={styles.label}>Grade</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {Object.keys(SECTIONS).map((g) => (
+                  <TouchableOpacity
+                    key={g}
+                    style={[styles.gradeChip, formData.grade === g && styles.gradeChipActive]}
+                    onPress={() => setFormData({ ...formData, grade: g })}
+                  >
+                    <Text style={[styles.gradeChipText, formData.grade === g && styles.gradeChipTextActive]}>
+                      {g}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
 
               <View style={styles.formRow}>
                 <View style={styles.formHalf}>
@@ -634,7 +690,6 @@ const styles = StyleSheet.create({
   modalTitle: { fontSize: 20, fontWeight: 'bold', color: Colors.maroon, marginBottom: 20 },
   formRow: { flexDirection: 'row', gap: 10 },
   formHalf: { flex: 1 },
-  formThird: { flex: 1 },
   gradeChip: {
     backgroundColor: Colors.lightGray,
     paddingHorizontal: 12,
