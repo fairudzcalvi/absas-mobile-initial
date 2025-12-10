@@ -105,4 +105,46 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
+// Student Login
+router.post("/login", async (req, res) => {
+  try {
+    const [students] = await db.query(
+      "SELECT * FROM students WHERE Student_Email = ? AND Student_Password = ?",
+      [req.body.email, req.body.password]
+    );
+
+    if (students.length === 0)
+      return res.status(401).json({ error: "Invalid credentials" });
+
+    const student = students[0];
+    
+    res.json({
+      message: "Login successful",
+      user: {
+        id: student.Student_ID,
+        recordId: student.Student_Record_ID,
+        name: `${student.Student_First_Name} ${student.Student_Last_Name}`,
+        fullName: `${student.Student_First_Name} ${student.Student_Last_Name}`,
+        firstName: student.Student_First_Name,
+        lastName: student.Student_Last_Name,
+        email: student.Student_Email,
+        grade: student.Student_Grade_Level,
+        lrn: student.LRN_ID,
+        phone: student.Student_Contact,
+        address: student.Student_Home_Address,
+        guardian: student.Student_Guardian_Name,
+        guardianContact: student.Student_Guardian_Contact,
+        age: student.Student_Age,
+        sex: student.Student_Gender,
+        type: 'student'
+      },
+    });
+  } catch (error) {
+    console.error("Student login error:", error);
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
+module.exports = router;
+
 module.exports = router;

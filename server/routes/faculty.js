@@ -1,6 +1,62 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+
+// Faculty login
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    // Find faculty by email
+    const [faculty] = await db.query(
+      'SELECT * FROM faculty WHERE Faculty_Email_Address = ?', 
+      [email]
+    );
+
+    if (faculty.length === 0) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const facultyMember = faculty[0];
+    
+    // Compare passwords
+    const isMatch = await bcrypt.compare(password, facultyMember.Faculty_Password);
+    
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    // Create JWT token
+    const token = jwt.sign(
+      { 
+        id: facultyMember.Faculty_Record_ID,
+        email: facultyMember.Faculty_Email_Address,
+        role: 'teacher' 
+      },
+      process.env.JWT_SECRET || 'your-secret-key',
+      { expiresIn: '1h' }
+    );
+
+    // Don't send password back
+    delete facultyMember.Faculty_Password;
+
+    res.json({
+      message: 'Login successful',
+      token,
+      user: facultyMember
+    });
+
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Login failed', details: error.message });
+  }
+});
 
 // Get all faculty
 router.get("/", async (req, res) => {

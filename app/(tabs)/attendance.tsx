@@ -1,4 +1,5 @@
 // app/(tabs)/attendance.tsx - Student Attendance View
+import { Calendar, UserCheck } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,7 +10,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Calendar, UserCheck } from 'lucide-react-native';
 import { useData } from '../../contexts/DataContext';
 import { DATA_EVENTS, dataEmitter, getAttendance } from '../../utils/storage';
 

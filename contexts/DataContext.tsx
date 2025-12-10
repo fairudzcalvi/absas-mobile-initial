@@ -1,4 +1,4 @@
-// contexts/DataContext.tsx - FIXED VERSION
+// contexts/DataContext.tsx - WITH STUDENT LOGIN
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { clearCurrentUser, getCurrentUser, saveCurrentUser } from '../utils/storage';
 
@@ -7,7 +7,7 @@ type DataContextType = {
   attendance: any;
   grades: any;
   currentUser: any;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string, userType?: 'teacher' | 'student') => Promise<boolean>;
   logout: () => void;
   refreshData: () => Promise<void>;
 };
@@ -23,7 +23,7 @@ const DataContext = createContext<DataContextType>({
 });
 
 // API Configuration
-const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR COMPUTER'S IP
+const API_BASE_URL = 'http://192.168.0.121:3001/api'; // CHANGE THIS TO YOUR COMPUTER'S IP
 
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [students, setStudents] = useState<any[]>([]);
@@ -108,11 +108,12 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, userType: 'teacher' | 'student' = 'teacher') => {
     try {
-      console.log('Attempting login with:', email);
+      console.log('Attempting login with:', email, 'as', userType);
       
-      const response = await fetch(`${API_BASE_URL}/faculty/login`, {
+      const endpoint = userType === 'teacher' ? 'faculty' : 'students';
+      const response = await fetch(`${API_BASE_URL}/${endpoint}/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -130,11 +131,8 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (result.user) {
         const user = {
-          id: result.user.id,
-          email: result.user.email,
-          name: result.user.name,
-          role: result.user.role,
-          type: 'teacher'
+          ...result.user,
+          type: userType
         };
         
         await saveCurrentUser(user);

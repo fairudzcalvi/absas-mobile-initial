@@ -21,7 +21,7 @@ async function testConnection() {
     const loginResponse = await axios.post(
       `${API_BASE_URL}/faculty/login`,
       {
-        username: 'admin',
+        email: 'admin@absas.com',
         password: 'admin123'
       },
       {

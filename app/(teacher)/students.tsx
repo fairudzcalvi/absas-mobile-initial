@@ -17,11 +17,11 @@ import { Colors, SECTIONS } from '../../constants/Colors';
 import { useData } from '../../contexts/DataContext';
 
 // API Configuration
-const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR IP
+const API_BASE_URL = 'http://192.168.0.121:3001/api'; // CHANGE THIS TO YOUR IP
 
 export default function TeacherDashboardScreen() {
   const router = useRouter();
-  const { students: contextStudents, refreshData, currentUser } = useData();
+  const { students: contextStudents, refreshData, currentUser, logout } = useData();
   const [filteredStudents, setFilteredStudents] = useState<any[]>([]);
   const [searchText, setSearchText] = useState('');
   const [gradeFilter, setGradeFilter] = useState('');
@@ -242,23 +242,23 @@ export default function TeacherDashboardScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert("Confirm Logout", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Logout",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            const { logout } = useData();
-            await logout();
-            router.replace({ pathname: "/", params: { timestamp: Date.now() } });
-          } catch (error) {
-            Alert.alert("Error", "Failed to log out. Please try again.");
-          }
-        },
+  Alert.alert("Confirm Logout", "Are you sure you want to log out?", [
+    { text: "Cancel", style: "cancel" },
+    {
+      text: "Logout",
+      style: "destructive",
+      onPress: async () => {
+        try {
+          // Use the logout function from useData hook (already declared at top)
+          await logout();
+          router.replace({ pathname: "/", params: { timestamp: Date.now() } });
+        } catch (error) {
+          Alert.alert("Error", "Failed to log out. Please try again.");
+        }
       },
-    ]);
-  };
+    },
+  ]);
+};
 
   return (
     <View style={styles.container}>

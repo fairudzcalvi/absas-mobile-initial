@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2025 at 06:59 PM
+-- Generation Time: Dec 10, 2025 at 03:45 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -92,7 +92,11 @@ CREATE TABLE `faculty` (
 INSERT INTO `faculty` (`Faculty_Record_ID`, `Faculty_ID`, `Employee_Number`, `Faculty_First_Name`, `Faculty_Last_Name`, `Faculty_Department`, `Faculty_Position`, `Faculty_Hire_Date`, `Faculty_Employment_Status`, `Faculty_Role`, `Faculty_Subjects_Taught`, `Faculty_Email_Address`, `Faculty_Contact_Number`, `Faculty_BirthDate`, `Faculty_Password`, `Faculty_Address`) VALUES
 (1, 'F009', 'EMO', 'KK', 'kkk', 'Elementary', 'Teacher', '2025-12-05 00:00:00', 'Active', 'Teacher', 'English', 'kkk@gmail.com', '54454646', '2025-12-03 00:00:00', 'kkk', 'KKK'),
 (2, 'F010', NULL, 'Jane', 'Smith', NULL, NULL, '2025-12-04 23:07:38', NULL, NULL, NULL, 'jane.smith@school.edu', NULL, NULL, 'secure123', NULL),
-(3, 'F010', NULL, 'Jane', 'Smith', NULL, NULL, '2025-12-04 23:07:45', NULL, NULL, NULL, 'jane.smith@school.edu', NULL, NULL, 'secure123', NULL);
+(3, 'F010', NULL, 'Jane', 'Smith', NULL, NULL, '2025-12-04 23:07:45', NULL, NULL, NULL, 'jane.smith@school.edu', NULL, NULL, 'secure123', NULL),
+(4, 'F009', 'EMO', 'KK', 'kkk', 'Elementary', 'Teacher', '2025-12-05 00:00:00', 'Active', 'Teacher', 'English', 'kkk@gmail.com', '54454646', '2025-12-03 00:00:00', 'kkk', 'KKK'),
+(5, 'F009', 'EMO', 'KK', 'kkk', 'Elementary', 'Teacher', '2025-12-05 00:00:00', 'Active', 'Teacher', 'English', 'kkk@gmail.com', '54454646', '2025-12-03 00:00:00', 'kkk', 'KKK'),
+(6, 'F009', 'EMO', 'KK', 'kkk', 'Elementary', 'Teacher', '2025-12-05 00:00:00', 'Active', 'Teacher', 'English', 'kkk@gmail.com', '54454646', '2025-12-03 00:00:00', 'kkk', 'KKK'),
+(7, 'F009', 'EMO', 'KK', 'kkk', 'Elementary', 'Teacher', '2025-12-05 00:00:00', 'Active', 'Teacher', 'English', 'kkk@gmail.com', '54454646', '2025-12-03 00:00:00', 'kkk', 'KKK');
 
 -- --------------------------------------------------------
 
@@ -199,13 +203,14 @@ CREATE TABLE `students` (
 --
 
 INSERT INTO `students` (`Student_Record_ID`, `Student_ID`, `LRN_ID`, `Student_First_Name`, `Student_Middle_Name`, `Student_Last_Name`, `Student_Grade_Level`, `Student_Enrollment_Date`, `Student_Password`, `Student_Gender`, `Student_Age`, `Student_BirthDate`, `Student_Contact`, `Student_Email`, `Student_Guardian_Name`, `Student_Guardian_Contact`, `Student_Home_Address`) VALUES
-(1, 'S007', 'rr3', 'KK', 'KK', 'kkk', '1', '2025-12-03 00:00:00', 'kkk', 'Male', 12, '2025-12-11', '5545', 'kkk@gmail.com', 'KKK', '66565', 'KKK'),
-(2, 'S007', 'rr3', 'KK', 'KK', 'kkk', '3', '2025-12-04 00:00:00', 'kkk', 'Male', 12, '2025-12-11', '5545', 'kkk1@gmail.com', 'KKK', '66565', 'KKK'),
-(4, 'S007', 'GDD', 'GDD', 'KK', 'kkk', '1', '2025-12-04 00:00:00', 'GDD', 'Male', 12, '2025-12-11', '5545', 'GDD@gmail.com', 'KKK', '66565', 'KKK'),
-(5, 'S012', NULL, 'Test', NULL, 'User', '10', '2025-12-04 22:17:51', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(6, 'S012', NULL, 'Test', NULL, 'User', '10', '2025-12-04 22:18:02', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1, 'S0011', 'LRN - 1001', 'Katherine', 'Jonk', 'Sampang', '1', '2025-12-03 00:00:00', 'Kath123', 'Male', 12, '2005-03-02', '09937073145', 'Kath@gmail.com', 'Leonal Sampang', '0998667675', '-'),
+(2, 'S001', 'rr3', 'KK', 'KK', 'kkk', '3', '2025-12-04 00:00:00', 'kkk', 'Male', 12, '2025-12-11', '5545', 'kkk1@gmail.com', 'KKK', '66565', 'KKK'),
+(4, 'S007', 'GDD', 'GD ', 'KK', 'Dragon', '1', '2025-12-04 00:00:00', 'GDD', 'Male', 12, '2025-12-11', '5545', 'GDD@gmail.com', 'KKK', '66565', 'KKK'),
+(5, 'S013', NULL, 'Jane', NULL, 'Boe', '10', '2025-12-04 22:17:51', '12345', NULL, NULL, NULL, NULL, 'janeboe@school.edu', NULL, NULL, NULL),
+(6, 'S011', NULL, 'Test', NULL, 'User', '10', '2025-12-04 22:18:02', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (7, 'S012', NULL, 'UpdatedName', NULL, 'Name', '10', '2025-12-04 22:18:15', NULL, NULL, NULL, NULL, '1234567890', 'updated.email@example.com', NULL, NULL, NULL),
-(9, 'S999', NULL, 'John', NULL, 'Doe', '10', '2025-12-04 22:47:12', NULL, NULL, NULL, NULL, '1234567890', 'john.doe@example.com', NULL, NULL, NULL);
+(9, 'S999', NULL, 'John', NULL, 'Doe', '10', '2025-12-04 22:47:12', '12345', NULL, NULL, NULL, '1234567890', 'john.doe@example.com', NULL, NULL, NULL),
+(10, 'S0011', 'LRN - 1001', 'Katherine', 'Jonk', 'Sampang', '1', '2025-12-03 00:00:00', 'Kath123', 'Male', 12, '2005-03-02', '09937073145', 'Kath@gmail.com', 'Leonal Sampang', '0998667675', 'Upper Calarian');
 
 --
 -- Indexes for dumped tables
@@ -270,7 +275,7 @@ ALTER TABLE `attendances`
 -- AUTO_INCREMENT for table `faculty`
 --
 ALTER TABLE `faculty`
-  MODIFY `Faculty_Record_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `Faculty_Record_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `grade`
@@ -288,7 +293,7 @@ ALTER TABLE `grades`
 -- AUTO_INCREMENT for table `students`
 --
 ALTER TABLE `students`
-  MODIFY `Student_Record_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `Student_Record_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- Constraints for dumped tables

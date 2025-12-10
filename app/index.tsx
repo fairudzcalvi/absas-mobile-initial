@@ -28,16 +28,16 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
-      if (activeTab === 'teacher') {
-        const success = await login(username, password);
-        if (success) {
+      const success = await login(username, password, activeTab);
+      if (success) {
+        // Route based on user type
+        if (activeTab === 'teacher') {
           router.replace('/(teacher)/students');
         } else {
-          setError('Invalid username or password');
+          router.replace('/(tabs)');
         }
       } else {
-        // Handle student login if needed
-        setError('Student login not implemented yet');
+        setError('Invalid username or password');
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -54,7 +54,6 @@ export default function LoginScreen() {
     >
       <View style={styles.loginCard}>
         <View style={styles.logoContainer}>
-          {/* Ensure you have a logo image or remove this Image component */}
           <Image
             source={require('@/assets/images/logo.png')}
             style={styles.logoImage}
@@ -98,13 +97,14 @@ export default function LoginScreen() {
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Username</Text>
+          <Text style={styles.label}>Email</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter username"
+            placeholder="Enter email"
             value={username}
             onChangeText={setUsername}
             autoCapitalize="none"
+            keyboardType="email-address"
             editable={!loading}
           />
         </View>
@@ -135,12 +135,15 @@ export default function LoginScreen() {
 
         <View style={styles.credentialsBox}>
           <Text style={styles.credentialsTitle}>Demo Credentials:</Text>
-          <Text style={styles.credentialsText}>
-            Teacher: admin / admin123
-          </Text>
-          <Text style={styles.credentialsText}>
-            Student: student1 / student123
-          </Text>
+          {activeTab === 'teacher' ? (
+            <Text style={styles.credentialsText}>
+              Teacher: kkk@gmail.com / kkk
+            </Text>
+          ) : (
+            <Text style={styles.credentialsText}>
+              Student: kkk@gmail.com / kkk
+            </Text>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -154,11 +157,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-  },
-  initText: {
-    color: '#ffd400',
-    marginTop: 10,
-    fontSize: 16,
   },
   loginCard: {
     width: '100%',
@@ -274,9 +272,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginBottom: 4,
-  },
-  bold: {
-    fontWeight: 'bold',
-    color: '#8b0000',
   },
 });

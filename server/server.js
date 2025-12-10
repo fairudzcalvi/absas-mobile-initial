@@ -17,13 +17,18 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 const studentsRouter = require('./routes/students');
 const facultyRouter = require('./routes/faculty');
-const gradesRouter = require('./routes/grades');        // Add this line
-const attendanceRouter = require('./routes/attendance'); // Add this line
+const gradesRouter = require('./routes/grades');
+const attendanceRouter = require('./routes/attendance');
+
+// Base API endpoint
+app.get('/api', (req, res) => {
+  res.json({ message: 'ABSAS API Server', version: '1.0.0' });
+});
 
 app.use('/api/students', studentsRouter);
 app.use('/api/faculty', facultyRouter);
-app.use('/api/grades', gradesRouter);                  // Add this line
-app.use('/api/attendance', attendanceRouter);          // Add this line // Add this line
+app.use('/api/grades', gradesRouter);
+app.use('/api/attendance', attendanceRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
