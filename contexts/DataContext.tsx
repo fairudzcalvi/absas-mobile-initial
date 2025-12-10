@@ -23,7 +23,7 @@ const DataContext = createContext<DataContextType>({
 });
 
 // API Configuration
-const API_BASE_URL = 'http://192.168.0.121:3001/api'; // CHANGE THIS TO YOUR COMPUTER'S IP
+const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR COMPUTER'S IP
 
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [students, setStudents] = useState<any[]>([]);

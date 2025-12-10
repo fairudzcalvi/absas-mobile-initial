@@ -1,8 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 
 // Faculty login
 router.post('/login', async (req, res) => {
@@ -25,31 +23,25 @@ router.post('/login', async (req, res) => {
 
     const facultyMember = faculty[0];
     
-    // Compare passwords
-    const isMatch = await bcrypt.compare(password, facultyMember.Faculty_Password);
-    
-    if (!isMatch) {
+    // Simple password comparison (since you're not using bcrypt in the database)
+    if (password !== facultyMember.Faculty_Password) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-
-    // Create JWT token
-    const token = jwt.sign(
-      { 
-        id: facultyMember.Faculty_Record_ID,
-        email: facultyMember.Faculty_Email_Address,
-        role: 'teacher' 
-      },
-      process.env.JWT_SECRET || 'your-secret-key',
-      { expiresIn: '1h' }
-    );
 
     // Don't send password back
     delete facultyMember.Faculty_Password;
 
     res.json({
       message: 'Login successful',
-      token,
-      user: facultyMember
+      user: {
+        id: facultyMember.Faculty_ID,
+        recordId: facultyMember.Faculty_Record_ID,
+        name: `${facultyMember.Faculty_First_Name} ${facultyMember.Faculty_Last_Name}`,
+        email: facultyMember.Faculty_Email_Address,
+        role: facultyMember.Faculty_Role,
+        department: facultyMember.Faculty_Department,
+        type: 'teacher'
+      }
     });
 
   } catch (error) {
@@ -159,32 +151,6 @@ router.delete("/:id", async (req, res) => {
     res.json({ message: "Faculty deleted" });
   } catch (error) {
     res.status(500).json({ error: "Error deleting faculty" });
-  }
-});
-
-// Login
-router.post("/login", async (req, res) => {
-  try {
-    const [faculty] = await db.query(
-      "SELECT * FROM faculty WHERE Faculty_Email_Address = ? AND Faculty_Password = ?",
-      [req.body.email, req.body.password]
-    );
-
-    if (faculty.length === 0)
-      return res.status(401).json({ error: "Invalid credentials" });
-
-    res.json({
-      message: "Login successful",
-      user: {
-        id: faculty[0].Faculty_Record_ID,
-        name:
-          faculty[0].Faculty_First_Name + " " + faculty[0].Faculty_Last_Name,
-        email: faculty[0].Faculty_Email_Address,
-        role: faculty[0].Faculty_Role,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({ error: "Login failed" });
   }
 });
 

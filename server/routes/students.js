@@ -40,7 +40,9 @@ router.post("/", async (req, res) => {
 
     const data = {
       Student_ID,
+      LRN_ID: req.body.LRN_ID || null,
       Student_First_Name,
+      Student_Middle_Name: req.body.Student_Middle_Name || null,
       Student_Last_Name,
       Student_Grade_Level,
       Student_Enrollment_Date: new Date(),
@@ -49,6 +51,9 @@ router.post("/", async (req, res) => {
       Student_Gender: req.body.Student_Gender || null,
       Student_Age: req.body.Student_Age || null,
       Student_Contact: req.body.Student_Contact || null,
+      Student_Home_Address: req.body.Student_Home_Address || null,
+      Student_Guardian_Name: req.body.Student_Guardian_Name || null,
+      Student_Guardian_Contact: req.body.Student_Guardian_Contact || null,
     };
 
     const [result] = await db.query("INSERT INTO students SET ?", data);
@@ -58,6 +63,7 @@ router.post("/", async (req, res) => {
       student: { ...data, Student_Record_ID: result.insertId },
     });
   } catch (error) {
+    console.error('Error creating student:', error);
     res.status(500).json({ error: "Error creating student" });
   }
 });
@@ -66,11 +72,19 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const allowed = [
+      "Student_ID",
+      "LRN_ID",
       "Student_First_Name",
+      "Student_Middle_Name",
       "Student_Last_Name",
       "Student_Email",
       "Student_Grade_Level",
       "Student_Contact",
+      "Student_Gender",
+      "Student_Age",
+      "Student_Home_Address",
+      "Student_Guardian_Name",
+      "Student_Guardian_Contact",
     ];
 
     const updateData = {};
@@ -89,6 +103,7 @@ router.put("/:id", async (req, res) => {
 
     res.json({ message: "Student updated successfully" });
   } catch (error) {
+    console.error('Error updating student:', error);
     res.status(500).json({ error: "Error updating student" });
   }
 });
@@ -126,6 +141,7 @@ router.post("/login", async (req, res) => {
         name: `${student.Student_First_Name} ${student.Student_Last_Name}`,
         fullName: `${student.Student_First_Name} ${student.Student_Last_Name}`,
         firstName: student.Student_First_Name,
+        middleName: student.Student_Middle_Name,
         lastName: student.Student_Last_Name,
         email: student.Student_Email,
         grade: student.Student_Grade_Level,
@@ -144,7 +160,5 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ error: "Login failed" });
   }
 });
-
-module.exports = router;
 
 module.exports = router;

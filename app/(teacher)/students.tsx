@@ -17,7 +17,7 @@ import { Colors, SECTIONS } from '../../constants/Colors';
 import { useData } from '../../contexts/DataContext';
 
 // API Configuration
-const API_BASE_URL = 'http://192.168.0.121:3001/api'; // CHANGE THIS TO YOUR IP
+const API_BASE_URL = 'http://192.168.1.54:3001/api'; // CHANGE THIS TO YOUR IP
 
 export default function TeacherDashboardScreen() {
   const router = useRouter();
